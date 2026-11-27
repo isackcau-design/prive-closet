@@ -12,24 +12,28 @@ const JAZZ_CHORDS = [
   [196.0, 246.94, 293.66, 329.63],
 ];
 
-// Partículas finas de poeira dourada para ambientação elegante
-const GOLD_PARTICLES = [
-  { left: '4%', top: '18%', size: 3, duration: '14s', delay: '0s', opacity: 0.55 },
-  { left: '11%', top: '62%', size: 2, duration: '18s', delay: '2s', opacity: 0.4 },
-  { left: '16%', top: '35%', size: 4, duration: '16s', delay: '4s', opacity: 0.6 },
-  { left: '22%', top: '80%', size: 2.5, duration: '20s', delay: '1s', opacity: 0.45 },
-  { left: '29%', top: '24%', size: 3.5, duration: '15s', delay: '3.5s', opacity: 0.5 },
-  { left: '35%', top: '70%', size: 2, duration: '19s', delay: '0.5s', opacity: 0.35 },
-  { left: '41%', top: '42%', size: 3, duration: '17s', delay: '5s', opacity: 0.55 },
-  { left: '48%', top: '14%', size: 4, duration: '15s', delay: '2.5s', opacity: 0.6 },
-  { left: '53%', top: '86%', size: 2.5, duration: '21s', delay: '1.8s', opacity: 0.4 },
-  { left: '60%', top: '30%', size: 3, duration: '16s', delay: '4.2s', opacity: 0.5 },
-  { left: '66%', top: '68%', size: 4, duration: '18s', delay: '0.8s', opacity: 0.58 },
-  { left: '72%', top: '20%', size: 2, duration: '14s', delay: '3.1s', opacity: 0.42 },
-  { left: '78%', top: '52%', size: 3.5, duration: '19s', delay: '2.2s', opacity: 0.52 },
-  { left: '84%', top: '82%', size: 2.5, duration: '17s', delay: '4.8s', opacity: 0.4 },
-  { left: '90%', top: '38%', size: 3, duration: '15s', delay: '1.2s', opacity: 0.55 },
-  { left: '95%', top: '74%', size: 3.5, duration: '20s', delay: '3.7s', opacity: 0.48 },
+// Chuva de glitter dourado caindo continuamente em velocidade padrão
+const GLITTER_RAIN = [
+  { left: '3%', size: 3.5, duration: '11s', delay: '-2s', shape: '45deg' },
+  { left: '8%', size: 2.5, duration: '13s', delay: '-7s', shape: '0deg' },
+  { left: '13%', size: 4, duration: '10s', delay: '-4s', shape: '45deg' },
+  { left: '18%', size: 3, duration: '12s', delay: '-9s', shape: '0deg' },
+  { left: '23%', size: 3.5, duration: '11.5s', delay: '-1s', shape: '45deg' },
+  { left: '28%', size: 2.5, duration: '13.5s', delay: '-6s', shape: '0deg' },
+  { left: '33%', size: 4, duration: '10.5s', delay: '-3s', shape: '45deg' },
+  { left: '38%', size: 3, duration: '12.5s', delay: '-8s', shape: '0deg' },
+  { left: '43%', size: 3.5, duration: '11s', delay: '-5s', shape: '45deg' },
+  { left: '48%', size: 2.5, duration: '13s', delay: '-10s', shape: '0deg' },
+  { left: '53%', size: 4, duration: '10s', delay: '-2.5s', shape: '45deg' },
+  { left: '58%', size: 3, duration: '12s', delay: '-6.5s', shape: '0deg' },
+  { left: '63%', size: 3.5, duration: '11.2s', delay: '-4.2s', shape: '45deg' },
+  { left: '68%', size: 2.5, duration: '13.2s', delay: '-8.8s', shape: '0deg' },
+  { left: '73%', size: 4, duration: '10.4s', delay: '-1.5s', shape: '45deg' },
+  { left: '78%', size: 3, duration: '12.2s', delay: '-7.4s', shape: '0deg' },
+  { left: '83%', size: 3.5, duration: '11.4s', delay: '-3.6s', shape: '45deg' },
+  { left: '88%', size: 2.5, duration: '13.4s', delay: '-9.2s', shape: '0deg' },
+  { left: '93%', size: 4, duration: '10.6s', delay: '-5.8s', shape: '45deg' },
+  { left: '97%', size: 3, duration: '12.4s', delay: '-0.8s', shape: '0deg' },
 ];
 
 const COLLECTIONS = [
@@ -227,39 +231,38 @@ export default function PriveClosetHome() {
           background:
             radial-gradient(circle at 18% 12%, rgba(212, 175, 55, 0.14), transparent 45%),
             radial-gradient(circle at 85% 65%, rgba(170, 124, 17, 0.10), transparent 50%);
-          animation: pcAmbientPulse 9s ease-in-out infinite alternate;
-        }
-        @keyframes pcAmbientPulse {
-          0% { opacity: 0.75; transform: scale(1); }
-          100% { opacity: 1; transform: scale(1.03); }
         }
 
-        /* Partículas de poeira dourada flutuante */
-        .pc-particles-layer {
+        /* Chuva de glitter dourado caindo em velocidade padrão */
+        .pc-glitter-layer {
           position: fixed;
           inset: 0;
           pointer-events: none;
           z-index: 1;
           overflow: hidden;
         }
-        .pc-particle {
+        .pc-glitter-flake {
           position: absolute;
-          border-radius: 50%;
-          background: radial-gradient(circle, #fff3b0 0%, #e6c253 55%, transparent 100%);
-          box-shadow: 0 0 10px rgba(245, 208, 97, 0.55);
-          animation: pcFloatParticle ease-in-out infinite alternate;
+          top: -20px;
+          background: radial-gradient(circle, #fff8cc 0%, #e6c253 55%, rgba(212, 175, 55, 0) 100%);
+          box-shadow: 0 0 8px rgba(245, 208, 97, 0.75);
+          animation: pcGlitterFall linear infinite;
+          will-change: transform, opacity;
         }
-        @keyframes pcFloatParticle {
+        @keyframes pcGlitterFall {
           0% {
-            transform: translate3d(0, 0, 0) scale(0.85);
-            opacity: 0.2;
+            transform: translateY(-5vh) rotate(0deg);
+            opacity: 0;
           }
-          50% {
+          10% {
+            opacity: 0.85;
+          }
+          85% {
             opacity: 0.75;
           }
           100% {
-            transform: translate3d(18px, -42px, 0) scale(1.15);
-            opacity: 0.3;
+            transform: translateY(108vh) rotate(360deg);
+            opacity: 0;
           }
         }
 
@@ -538,21 +541,20 @@ export default function PriveClosetHome() {
         }
       `}</style>
 
-      {/* FUNDO VIVO + PARTÍCULAS DOURADAS + LUZ DO CURSOR */}
+      {/* FUNDO VIVO + CHUVA CONTÍNUA DE GLITTER DOURADO + LUZ DO CURSOR */}
       <div className="pc-ambient-bg" />
-      <div className="pc-particles-layer">
-        {GOLD_PARTICLES.map((p, idx) => (
+      <div className="pc-glitter-layer">
+        {GLITTER_RAIN.map((g, idx) => (
           <span
             key={idx}
-            className="pc-particle"
+            className="pc-glitter-flake"
             style={{
-              left: p.left,
-              top: p.top,
-              width: `${p.size}px`,
-              height: `${p.size}px`,
-              opacity: p.opacity,
-              animationDuration: p.duration,
-              animationDelay: p.delay,
+              left: g.left,
+              width: `${g.size}px`,
+              height: `${g.size}px`,
+              borderRadius: g.shape === '0deg' ? '50%' : '1px',
+              animationDuration: g.duration,
+              animationDelay: g.delay,
             }}
           />
         ))}
@@ -1094,7 +1096,7 @@ export default function PriveClosetHome() {
                 ? 'Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), o PRIVÉ CLOSET coleta apenas dados estritamente necessários (nome, perfil social e contato) para atendimento personalizado, envio de pedidos e parcerias VIP. Nunca comercializamos seus dados.'
                 : 'Nunca armazenamos dados de cartão de crédito em nossos servidores. Todas as transações ocorrem em ambientes bancários criptografados (PCI-DSS). Trocas por tamanho podem ser solicitadas em até 7 dias corridos após o recebimento, com a peça intacta.'}
             </p>
-            <button type="button" onClick={(e) => setLegalModal(null)} className="pc-btn-gold" style={{ width: '100%', marginTop: 12 }}>
+            <button type="button" onClick={() => setLegalModal(null)} className="pc-btn-gold" style={{ width: '100%', marginTop: 12 }}>
               Entendi e Fechar
             </button>
           </div>
