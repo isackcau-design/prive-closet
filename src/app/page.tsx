@@ -12,6 +12,26 @@ const JAZZ_CHORDS = [
   [196.0, 246.94, 293.66, 329.63],
 ];
 
+// Partículas finas de poeira dourada para ambientação elegante
+const GOLD_PARTICLES = [
+  { left: '4%', top: '18%', size: 3, duration: '14s', delay: '0s', opacity: 0.55 },
+  { left: '11%', top: '62%', size: 2, duration: '18s', delay: '2s', opacity: 0.4 },
+  { left: '16%', top: '35%', size: 4, duration: '16s', delay: '4s', opacity: 0.6 },
+  { left: '22%', top: '80%', size: 2.5, duration: '20s', delay: '1s', opacity: 0.45 },
+  { left: '29%', top: '24%', size: 3.5, duration: '15s', delay: '3.5s', opacity: 0.5 },
+  { left: '35%', top: '70%', size: 2, duration: '19s', delay: '0.5s', opacity: 0.35 },
+  { left: '41%', top: '42%', size: 3, duration: '17s', delay: '5s', opacity: 0.55 },
+  { left: '48%', top: '14%', size: 4, duration: '15s', delay: '2.5s', opacity: 0.6 },
+  { left: '53%', top: '86%', size: 2.5, duration: '21s', delay: '1.8s', opacity: 0.4 },
+  { left: '60%', top: '30%', size: 3, duration: '16s', delay: '4.2s', opacity: 0.5 },
+  { left: '66%', top: '68%', size: 4, duration: '18s', delay: '0.8s', opacity: 0.58 },
+  { left: '72%', top: '20%', size: 2, duration: '14s', delay: '3.1s', opacity: 0.42 },
+  { left: '78%', top: '52%', size: 3.5, duration: '19s', delay: '2.2s', opacity: 0.52 },
+  { left: '84%', top: '82%', size: 2.5, duration: '17s', delay: '4.8s', opacity: 0.4 },
+  { left: '90%', top: '38%', size: 3, duration: '15s', delay: '1.2s', opacity: 0.55 },
+  { left: '95%', top: '74%', size: 3.5, duration: '20s', delay: '3.7s', opacity: 0.48 },
+];
+
 const COLLECTIONS = [
   {
     tag: 'DROP 01 • CAMAROTE & CLUB',
@@ -212,6 +232,35 @@ export default function PriveClosetHome() {
         @keyframes pcAmbientPulse {
           0% { opacity: 0.75; transform: scale(1); }
           100% { opacity: 1; transform: scale(1.03); }
+        }
+
+        /* Partículas de poeira dourada flutuante */
+        .pc-particles-layer {
+          position: fixed;
+          inset: 0;
+          pointer-events: none;
+          z-index: 1;
+          overflow: hidden;
+        }
+        .pc-particle {
+          position: absolute;
+          border-radius: 50%;
+          background: radial-gradient(circle, #fff3b0 0%, #e6c253 55%, transparent 100%);
+          box-shadow: 0 0 10px rgba(245, 208, 97, 0.55);
+          animation: pcFloatParticle ease-in-out infinite alternate;
+        }
+        @keyframes pcFloatParticle {
+          0% {
+            transform: translate3d(0, 0, 0) scale(0.85);
+            opacity: 0.2;
+          }
+          50% {
+            opacity: 0.75;
+          }
+          100% {
+            transform: translate3d(18px, -42px, 0) scale(1.15);
+            opacity: 0.3;
+          }
         }
 
         /* Aura de luz discreta seguindo o cursor */
@@ -489,8 +538,25 @@ export default function PriveClosetHome() {
         }
       `}</style>
 
-      {/* FUNDO VIVO SUTIL + LUZ DO CURSOR */}
+      {/* FUNDO VIVO + PARTÍCULAS DOURADAS + LUZ DO CURSOR */}
       <div className="pc-ambient-bg" />
+      <div className="pc-particles-layer">
+        {GOLD_PARTICLES.map((p, idx) => (
+          <span
+            key={idx}
+            className="pc-particle"
+            style={{
+              left: p.left,
+              top: p.top,
+              width: `${p.size}px`,
+              height: `${p.size}px`,
+              opacity: p.opacity,
+              animationDuration: p.duration,
+              animationDelay: p.delay,
+            }}
+          />
+        ))}
+      </div>
       <div
         className="pc-cursor-light"
         style={{
@@ -1028,7 +1094,7 @@ export default function PriveClosetHome() {
                 ? 'Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), o PRIVÉ CLOSET coleta apenas dados estritamente necessários (nome, perfil social e contato) para atendimento personalizado, envio de pedidos e parcerias VIP. Nunca comercializamos seus dados.'
                 : 'Nunca armazenamos dados de cartão de crédito em nossos servidores. Todas as transações ocorrem em ambientes bancários criptografados (PCI-DSS). Trocas por tamanho podem ser solicitadas em até 7 dias corridos após o recebimento, com a peça intacta.'}
             </p>
-            <button type="button" onClick={() => setLegalModal(null)} className="pc-btn-gold" style={{ width: '100%', marginTop: 12 }}>
+            <button type="button" onClick={(e) => setLegalModal(null)} className="pc-btn-gold" style={{ width: '100%', marginTop: 12 }}>
               Entendi e Fechar
             </button>
           </div>
