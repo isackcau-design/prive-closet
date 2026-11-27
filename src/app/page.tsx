@@ -38,7 +38,8 @@ const COLLECTIONS = [
 
 export default function PriveClosetHome() {
   const [showPreloader, setShowPreloader] = useState(true);
-  const [cardTilt, setCardTilt] = useState({ rotateX: 0, rotateY: 0 });
+  const [mousePos, setMousePos] = useState({ x: -500, y: -500 });
+  const [cardTilt, setCardTilt] = useState({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 });
   const [copiedLink, setCopiedLink] = useState(false);
   const [legalModal, setLegalModal] = useState<'privacy' | 'security' | null>(null);
 
@@ -112,8 +113,16 @@ export default function PriveClosetHome() {
   };
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowPreloader(false), 900);
+    const timer = setTimeout(() => setShowPreloader(false), 850);
     return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePos({ x: e.clientX, y: e.clientY });
+    };
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
   useEffect(() => {
@@ -143,9 +152,14 @@ export default function PriveClosetHome() {
 
   const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setCardTilt({ rotateX: -y * 16, rotateY: x * 16 });
+    const relX = (e.clientX - rect.left) / rect.width;
+    const relY = (e.clientY - rect.top) / rect.height;
+    setCardTilt({
+      rotateX: -(relY - 0.5) * 14,
+      rotateY: (relX - 0.5) * 14,
+      glareX: relX * 100,
+      glareY: relY * 100,
+    });
   };
 
   const handleVipSubmit = (e: React.FormEvent) => {
@@ -174,22 +188,51 @@ export default function PriveClosetHome() {
           --font-serif-stack: var(--font-serif), Georgia, serif;
           --font-sans-stack: var(--font-sans), system-ui, -apple-system, sans-serif;
           min-height: 100vh;
-          background: radial-gradient(circle at 20% 10%, rgba(212, 175, 55, 0.14), transparent 45%),
-                      radial-gradient(circle at 85% 60%, rgba(170, 124, 17, 0.12), transparent 50%),
-                      #060504;
+          background: #060504;
           color: #f5f5f4;
           font-family: var(--font-sans-stack);
           overflow-x: hidden;
+          position: relative;
         }
         .pc-root * { box-sizing: border-box; }
         .pc-root a { text-decoration: none; color: inherit; }
         .pc-serif { font-family: var(--font-serif-stack); }
+
+        /* Luz ambiente sutil de fundo */
+        .pc-ambient-bg {
+          position: fixed;
+          inset: 0;
+          pointer-events: none;
+          z-index: 0;
+          background:
+            radial-gradient(circle at 18% 12%, rgba(212, 175, 55, 0.14), transparent 45%),
+            radial-gradient(circle at 85% 65%, rgba(170, 124, 17, 0.10), transparent 50%);
+          animation: pcAmbientPulse 9s ease-in-out infinite alternate;
+        }
+        @keyframes pcAmbientPulse {
+          0% { opacity: 0.75; transform: scale(1); }
+          100% { opacity: 1; transform: scale(1.03); }
+        }
+
+        /* Aura de luz discreta seguindo o cursor */
+        .pc-cursor-light {
+          position: fixed;
+          inset: 0;
+          pointer-events: none;
+          z-index: 1;
+          transition: background 0.12s ease-out;
+        }
+
         .pc-gold-text {
           background: linear-gradient(135deg, #fff3b0 0%, #e6c253 48%, #b8860b 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
         }
+
+        /* Botão dourado com brilho suave ao passar o mouse */
         .pc-btn-gold {
+          position: relative;
+          overflow: hidden;
           background: linear-gradient(135deg, #f5d061 0%, #d4af37 50%, #aa7c11 100%);
           color: #090806 !important;
           font-weight: 700;
@@ -200,18 +243,37 @@ export default function PriveClosetHome() {
           letter-spacing: 0.2em;
           text-transform: uppercase;
           cursor: pointer;
-          box-shadow: 0 8px 25px rgba(212, 175, 55, 0.3);
-          transition: transform 0.25s ease, filter 0.25s ease;
+          box-shadow: 0 6px 20px rgba(212, 175, 55, 0.22);
+          transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, filter 0.3s ease;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           gap: 8px;
         }
-        .pc-btn-gold:hover { transform: translateY(-2px); filter: brightness(1.1); }
+        .pc-btn-gold::after {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: -120%;
+          width: 70%;
+          height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+          transform: skewX(-25deg);
+          transition: left 0.65s ease;
+        }
+        .pc-btn-gold:hover {
+          transform: translateY(-2px);
+          filter: brightness(1.08);
+          box-shadow: 0 10px 28px rgba(230, 194, 83, 0.42);
+        }
+        .pc-btn-gold:hover::after {
+          left: 140%;
+        }
+
         .pc-btn-outline {
-          background: rgba(10, 8, 6, 0.65);
+          background: rgba(14, 12, 9, 0.72);
           color: #f5d061 !important;
-          border: 1px solid rgba(230, 194, 83, 0.45);
+          border: 1px solid rgba(230, 194, 83, 0.38);
           border-radius: 999px;
           padding: 14px 28px;
           font-size: 11px;
@@ -219,25 +281,43 @@ export default function PriveClosetHome() {
           letter-spacing: 0.2em;
           text-transform: uppercase;
           cursor: pointer;
-          transition: background 0.25s ease;
+          transition: all 0.3s ease;
           display: inline-flex;
           align-items: center;
           justify-content: center;
         }
-        .pc-btn-outline:hover { background: rgba(212, 175, 55, 0.15); }
+        .pc-btn-outline:hover {
+          background: rgba(212, 175, 55, 0.14);
+          border-color: rgba(245, 208, 97, 0.8);
+          box-shadow: 0 0 22px rgba(212, 175, 55, 0.22);
+          transform: translateY(-1px);
+        }
+
+        /* Cartões com iluminação discreta ao passar o mouse */
         .pc-glass {
           background: rgba(18, 15, 11, 0.78);
           backdrop-filter: blur(16px);
-          border: 1px solid rgba(212, 175, 55, 0.25);
+          border: 1px solid rgba(212, 175, 55, 0.22);
           border-radius: 24px;
+          transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
         }
+        .pc-hover-glow:hover {
+          transform: translateY(-4px);
+          border-color: rgba(245, 208, 97, 0.58);
+          box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 26px rgba(212, 175, 55, 0.15);
+        }
+
         .pc-container {
           max-width: 1200px;
           margin: 0 auto;
           padding: 0 24px;
+          position: relative;
+          z-index: 2;
         }
         .pc-topbar {
-          background: rgba(38, 26, 8, 0.85);
+          position: relative;
+          z-index: 40;
+          background: rgba(34, 24, 8, 0.88);
           border-bottom: 1px solid rgba(212, 175, 55, 0.25);
           padding: 10px 16px;
           text-align: center;
@@ -250,7 +330,7 @@ export default function PriveClosetHome() {
           position: sticky;
           top: 0;
           z-index: 40;
-          background: rgba(6, 5, 4, 0.82);
+          background: rgba(6, 5, 4, 0.84);
           backdrop-filter: blur(18px);
           border-bottom: 1px solid rgba(212, 175, 55, 0.2);
         }
@@ -271,8 +351,27 @@ export default function PriveClosetHome() {
           text-transform: uppercase;
           color: #d6d3d1;
         }
+        .pc-nav-links a {
+          position: relative;
+          padding-bottom: 4px;
+          transition: color 0.25s ease;
+        }
+        .pc-nav-links a::after {
+          content: '';
+          position: absolute;
+          left: 0;
+          bottom: 0;
+          width: 0%;
+          height: 1px;
+          background: #f5d061;
+          transition: width 0.3s ease;
+        }
         .pc-nav-links a:hover { color: #f5d061; }
+        .pc-nav-links a:hover::after { width: 100%; }
+
         .pc-hero {
+          position: relative;
+          z-index: 2;
           display: grid;
           grid-template-columns: 1.15fr 0.85fr;
           gap: 48px;
@@ -287,8 +386,8 @@ export default function PriveClosetHome() {
           gap: 10px;
           padding: 8px 16px;
           border-radius: 999px;
-          background: rgba(212, 175, 55, 0.12);
-          border: 1px solid rgba(212, 175, 55, 0.35);
+          background: rgba(212, 175, 55, 0.1);
+          border: 1px solid rgba(212, 175, 55, 0.32);
           font-size: 10px;
           letter-spacing: 0.22em;
           text-transform: uppercase;
@@ -296,13 +395,20 @@ export default function PriveClosetHome() {
           margin-bottom: 24px;
         }
         .pc-vip-card {
+          position: relative;
+          overflow: hidden;
           max-width: 420px;
           margin-top: 36px;
           padding: 26px;
           border-radius: 20px;
           background: linear-gradient(145deg, rgba(32, 26, 17, 0.95) 0%, rgba(10, 8, 6, 0.98) 100%);
-          border: 1px solid rgba(230, 194, 83, 0.5);
+          border: 1px solid rgba(230, 194, 83, 0.45);
           box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+          transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .pc-vip-card:hover {
+          border-color: rgba(255, 243, 176, 0.72);
+          box-shadow: 0 26px 65px rgba(0, 0, 0, 0.9), 0 0 32px rgba(212, 175, 55, 0.2);
         }
         .pc-grid-3 {
           display: grid;
@@ -314,15 +420,28 @@ export default function PriveClosetHome() {
           grid-template-columns: repeat(4, 1fr);
           gap: 20px;
         }
-        .pc-card-img {
+        .pc-img-wrap {
           width: 100%;
           height: 320px;
-          object-fit: cover;
           border-radius: 16px;
-          border: 1px solid rgba(212, 175, 55, 0.25);
+          overflow: hidden;
+          border: 1px solid rgba(212, 175, 55, 0.22);
           margin-bottom: 18px;
         }
+        .pc-card-img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+          transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+        }
+        .pc-hover-glow:hover .pc-card-img {
+          transform: scale(1.04);
+          filter: brightness(1.06);
+        }
         .pc-marquee-wrap {
+          position: relative;
+          z-index: 2;
           border-top: 1px solid rgba(212, 175, 55, 0.25);
           border-bottom: 1px solid rgba(212, 175, 55, 0.25);
           background: rgba(12, 10, 8, 0.9);
@@ -333,7 +452,7 @@ export default function PriveClosetHome() {
         .pc-marquee-track {
           display: inline-flex;
           gap: 48px;
-          animation: pcMarquee 24s linear infinite;
+          animation: pcMarquee 26s linear infinite;
           font-size: 12px;
           font-weight: 600;
           letter-spacing: 0.28em;
@@ -349,12 +468,16 @@ export default function PriveClosetHome() {
           padding: 15px 18px;
           border-radius: 12px;
           background: rgba(6, 5, 4, 0.85);
-          border: 1px solid rgba(212, 175, 55, 0.35);
+          border: 1px solid rgba(212, 175, 55, 0.32);
           color: #fff;
           font-size: 14px;
           outline: none;
+          transition: border-color 0.25s ease, box-shadow 0.25s ease;
         }
-        .pc-input:focus { border-color: #f5d061; }
+        .pc-input:focus {
+          border-color: #f5d061;
+          box-shadow: 0 0 18px rgba(212, 175, 55, 0.18);
+        }
         @media (max-width: 960px) {
           .pc-hero { grid-template-columns: 1fr; padding-top: 40px; }
           .pc-grid-3 { grid-template-columns: 1fr; }
@@ -365,6 +488,15 @@ export default function PriveClosetHome() {
           .pc-grid-4 { grid-template-columns: 1fr; }
         }
       `}</style>
+
+      {/* FUNDO VIVO SUTIL + LUZ DO CURSOR */}
+      <div className="pc-ambient-bg" />
+      <div
+        className="pc-cursor-light"
+        style={{
+          background: `radial-gradient(460px circle at ${mousePos.x}px ${mousePos.y}px, rgba(230, 194, 83, 0.11), transparent 72%)`,
+        }}
+      />
 
       {/* PRELOADER */}
       {showPreloader && (
@@ -464,16 +596,25 @@ export default function PriveClosetHome() {
             </a>
           </div>
 
-          {/* CARTÃO METÁLICO VIP */}
+          {/* CARTÃO METÁLICO VIP COM REFLEXO DE LUZ NO MOUSE */}
           <div
             onMouseMove={handleCardMove}
-            onMouseLeave={() => setCardTilt({ rotateX: 0, rotateY: 0 })}
+            onMouseLeave={() => setCardTilt({ rotateX: 0, rotateY: 0, glareX: 50, glareY: 50 })}
             style={{
               transform: `perspective(900px) rotateX(${cardTilt.rotateX}deg) rotateY(${cardTilt.rotateY}deg)`,
-              transition: 'transform 0.15s ease-out',
+              transition: 'transform 0.18s ease-out',
             }}
             className="pc-vip-card"
           >
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                pointerEvents: 'none',
+                background: `radial-gradient(circle at ${cardTilt.glareX}% ${cardTilt.glareY}%, rgba(255, 243, 176, 0.16), transparent 60%)`,
+              }}
+            />
+
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
               <span style={{ fontFamily: 'monospace', fontSize: 13, letterSpacing: '0.18em', color: '#fde68a' }}>
                 #001-PRIVÉ
@@ -531,12 +672,12 @@ export default function PriveClosetHome() {
         </div>
 
         {/* DESTAQUE EDITORIAL DIREITA */}
-        <div className="pc-glass" style={{ padding: 24, position: 'relative' }}>
-          <div style={{ position: 'relative', borderRadius: 18, overflow: 'hidden' }}>
+        <div className="pc-glass pc-hover-glow" style={{ padding: 24, position: 'relative' }}>
+          <div style={{ position: 'relative', borderRadius: 18, overflow: 'hidden', height: 470 }}>
             <img
               src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=85"
               alt="Privé Closet Editorial VIP"
-              style={{ width: '100%', height: 470, objectFit: 'cover', display: 'block' }}
+              className="pc-card-img"
             />
             <div
               style={{
@@ -579,7 +720,7 @@ export default function PriveClosetHome() {
         </div>
       </div>
 
-      {/* VITRINE DE COLEÇÕES COM FOTOS REAIS */}
+      {/* VITRINE DE COLEÇÕES COM HOVER GLOW */}
       <section id="colecoes" className="pc-container" style={{ paddingTop: 88, paddingBottom: 40 }}>
         <div style={{ textAlign: 'center', marginBottom: 48 }}>
           <span style={{ fontSize: 11, letterSpacing: '0.3em', textTransform: 'uppercase', color: '#f5d061' }}>
@@ -592,9 +733,15 @@ export default function PriveClosetHome() {
 
         <div className="pc-grid-3">
           {COLLECTIONS.map((item, idx) => (
-            <div key={idx} className="pc-glass" style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div
+              key={idx}
+              className="pc-glass pc-hover-glow"
+              style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
+            >
               <div>
-                <img src={item.img} alt={item.title} className="pc-card-img" />
+                <div className="pc-img-wrap">
+                  <img src={item.img} alt={item.title} className="pc-card-img" />
+                </div>
                 <span style={{ fontSize: 10, letterSpacing: '0.22em', color: '#f5d061', fontWeight: 700 }}>
                   {item.tag}
                 </span>
@@ -676,12 +823,14 @@ export default function PriveClosetHome() {
                     fontWeight: 700,
                     fontSize: 14,
                     cursor: 'pointer',
+                    transition: 'all 0.25s ease',
                     border: selectedSize === size ? 'none' : '1px solid rgba(212, 175, 55, 0.35)',
                     background:
                       selectedSize === size
                         ? 'linear-gradient(135deg, #f5d061, #d4af37)'
                         : 'rgba(6, 5, 4, 0.8)',
                     color: selectedSize === size ? '#000' : '#e7e5e4',
+                    boxShadow: selectedSize === size ? '0 0 18px rgba(212, 175, 55, 0.35)' : 'none',
                   }}
                 >
                   {size}
@@ -746,7 +895,7 @@ export default function PriveClosetHome() {
             { handle: '@musa.privé', tag: 'Shooting & Reels', quote: '“Caimento perfeito e brilho surreal na câmera.”' },
             { handle: '@sua.marca.aqui', tag: 'Vaga Aberta • Collab', quote: '“Seja a próxima presença VIP do Privé Club.”' },
           ].map((item, idx) => (
-            <div key={idx} className="pc-glass" style={{ padding: 22 }}>
+            <div key={idx} className="pc-glass pc-hover-glow" style={{ padding: 22 }}>
               <span style={{ fontSize: 10, letterSpacing: '0.18em', color: '#f5d061', textTransform: 'uppercase' }}>
                 {item.tag}
               </span>
@@ -812,7 +961,7 @@ export default function PriveClosetHome() {
       </section>
 
       {/* RODAPÉ COM SELO DE SEGURANÇA & LGPD */}
-      <footer style={{ borderTop: '1px solid rgba(212, 175, 55, 0.2)', padding: '48px 24px', textAlign: 'center' }}>
+      <footer style={{ position: 'relative', zIndex: 2, borderTop: '1px solid rgba(212, 175, 55, 0.2)', padding: '48px 24px', textAlign: 'center' }}>
         <div
           style={{
             maxWidth: 720,
