@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #060504;
+    color: #f5f5f4;
+    overflow-x: hidden;
+  }
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #d4af37 0%, #fff3b0 35%, #c59b27 65%, #8c6218 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-size: 200% auto;
+  animation: goldShine 5s linear infinite;
+}
+
+.btn-gold-solid {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #c59b27 0%, #e6c253 50%, #9c7418 100%);
+  box-shadow: 0 8px 30px rgba(212, 175, 55, 0.35);
+  transition: all 0.3s ease;
+}
+
+.btn-gold-solid:hover {
+  box-shadow: 0 10px 40px rgba(212, 175, 55, 0.65);
+  transform: translateY(-2px);
+}
+
+.btn-gold-solid::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-25deg);
+  animation: shimmerSweep 3s infinite;
+}
+
+.vip-card-metal {
+  background: linear-gradient(135deg, rgba(45, 36, 22, 0.85) 0%, rgba(18, 15, 11, 0.92) 55%, rgba(66, 51, 26, 0.85) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(230, 194, 83, 0.45);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 243, 176, 0.35);
+}
+
+.glass-vip {
+  background: rgba(16, 14, 11, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  transition: all 0.35s ease;
+}
+
+.glass-vip:hover {
+  border-color: rgba(230, 194, 83, 0.7);
+  box-shadow: 0 12px 40px -10px rgba(212, 175, 55, 0.3);
+}
+
+@keyframes silkWave {
+  0%, 100% { transform: translate(0, 0) rotate(-12deg) scale(1); }
+  50% { transform: translate(4%, -3%) rotate(-8deg) scale(1.06); }
+}
+
+.animate-silk {
+  animation: silkWave 12s ease-in-out infinite;
+}
+
+@keyframes spotlightSweep {
+  0%, 100% { transform: rotate(-22deg); opacity: 0.45; }
+  50% { transform: rotate(22deg); opacity: 0.75; }
+}
+
+.animate-spotlight {
+  transform-origin: top center;
+  animation: spotlightSweep 9s ease-in-out infinite;
+}
+
+/* Chuva de Glitter Dourado Caindo com Brilho e Giro */
+@keyframes glitterFall {
+  0% {
+    transform: translateY(-10vh) translateX(0px) rotate(0deg) scale(0.7);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(48vh) translateX(18px) rotate(180deg) scale(1.15);
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(108vh) translateX(-14px) rotate(360deg) scale(0.7);
+    opacity: 0;
+  }
+}
+
+.glitter-flake {
+  position: fixed;
+  top: -20px;
+  background: linear-gradient(135deg, #fffbe0 0%, #f5d061 45%, #b38728 100%);
+  box-shadow: 0 0 10px rgba(255, 243, 176, 0.9), 0 0 20px rgba(212, 175, 55, 0.6);
+  pointer-events: none;
+  animation: glitterFall linear infinite;
+}
+
+@keyframes marqueeScroll {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 20s linear infinite;
+}
+
+@keyframes goldShine {
+  0% { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes shimmerSweep {
+  0% { left: -100%; }
+  45%, 100% { left: 150%; }
+}
