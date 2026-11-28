@@ -1,3 +1,77 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@layer utilities {
+  .pc-serif {
+    font-family: Georgia, "Times New Roman", serif;
+  }
+
+  .pc-gold-text,
+  .text-gold-gradient {
+    background: linear-gradient(135deg, #fff3b0 0%, #e6c253 45%, #b8860b 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .pc-vip-card,
+  .vip-card-metal {
+    background: linear-gradient(145deg, rgba(28, 23, 16, 0.94) 0%, rgba(10, 8, 6, 0.98) 100%);
+    border: 1px solid rgba(230, 194, 83, 0.45);
+    border-radius: 1.5rem;
+    padding: 1.75rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 243, 176, 0.2);
+  }
+
+  .glass-vip {
+    background: rgba(15, 12, 8, 0.72);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(230, 194, 83, 0.25);
+  }
+
+  .pc-btn-gold,
+  .btn-gold-solid {
+    background: linear-gradient(135deg, #f5d061 0%, #d4af37 50%, #aa7c11 100%);
+    color: #000000;
+    font-weight: 700;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    padding: 0.85rem 1.5rem;
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 20px rgba(212, 175, 55, 0.35);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pc-btn-gold:hover,
+  .btn-gold-solid:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 24s linear infinite;
+}
+
+@keyframes glitterFall {
+  0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+}
+
+.glitter-flake {
+  position: absolute;
+  top: -10px;
+  background: radial-gradient(circle, #fff3b0 0%, #d4af37 70%, transparent 100%);
+  animation: glitterFall linear infinite;
+}
