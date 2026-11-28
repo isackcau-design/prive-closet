@@ -1,0 +1,65 @@
+[33mcommit 37676ac23a86cd7e1f395cf02e25de2064ca25c3[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m
+Author: isacksamuel <isacksam12@gmail.com>
+Date:   Sat Nov 28 15:03:56 2026 -0300
+
+    Corrige configuracao de build
+
+[33mcommit 1695a2955a491e0cf2b0cee3e7d86d71625db8f3[m
+Author: isacksamuel <isacksam12@gmail.com>
+Date:   Sat Nov 28 15:01:28 2026 -0300
+
+    Blinda configuracao de build no next.config.ts
+
+[33mcommit 5ee09d135c1e6b244e0d7b2baa4ccb9da9c80c4f[m
+Author: isacksamuel <isacksam12@gmail.com>
+Date:   Sat Nov 28 14:59:56 2026 -0300
+
+    Adiciona Lookbook e Passe VIP Stories
+
+[33mcommit c93948ab7a21235855c144aa87d4ef00370cd03b[m
+Author: isacksamuel <isacksam12@gmail.com>
+Date:   Sat Nov 28 14:52:46 2026 -0300
+
+    Corrige e blinda CSS global e layout VIP
+
+[33mcommit d58eb0de3f357c34cdecf2b2aa3c5d798194ad2f[m
+Author: isacksamuel <isacksam12@gmail.com>
+Date:   Sat Nov 28 14:50:17 2026 -0300
+
+    Adiciona Lookbook Modelos e Gerador de Passe VIP Stories
+
+[33mcommit 72919fd58d733e4aa8353cf7bef87420e01bce05[m
+Author: isacksamuel <isacksam12@gmail.com>
+Date:   Fri Nov 27 18:35:50 2026 -0300
+
+    Chuva de glitter dourado caindo em velocidade padrao
+
+[33mcommit 6e5e148fdaeb4a306efb90d40e7ae5641118c7c2[m
+Author: isacksamuel <isacksam12@gmail.com>
+Date:   Fri Nov 27 18:30:31 2026 -0300
+
+    Adicionando particulas douradas sutis no fundo
+
+[33mcommit 66f833ab443823564ae41f75bae6d0ba7e45ad98[m
+Author: isacksamuel <isacksam12@gmail.com>
+Date:   Fri Nov 27 18:27:17 2026 -0300
+
+    Adicionando luz discreta e animacoes hover VIP
+
+[33mcommit b68b2637ba9262d04e55a61fcbfdc42116477f8a[m
+Author: isacksamuel <isacksam12@gmail.com>
+Date:   Fri Nov 27 18:23:29 2026 -0300
+
+    Design final blindado Prive Closet
+
+[33mcommit 76eea5a92117f1956e4315d8463265f624678e35[m
+Author: isacksamuel <isacksam12@gmail.com>
+Date:   Fri Nov 27 18:20:45 2026 -0300
+
+    Corrigindo classes douradas e estilos no globals.css
+
+[33mcommit 198ab43d3391b60ffae9f327e45b82219fc7a8de[m
+Author: isacksamuel <isacksam12@gmail.com>
+Date:   Fri Nov 27 16:44:50 2026 -0300
+
+    Lancamento Prive Closet

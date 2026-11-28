@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5511999999999';
 const OFFICIAL_RECEIVER = process.env.NEXT_PUBLIC_OFFICIAL_RECEIVER || 'PRIVÉ CLOSET OFICIAL';
@@ -34,7 +35,6 @@ const JAZZ_CHORDS = [
   [196.0, 246.94, 293.66, 329.63],
 ];
 
-// CATÁLOGO EDITORIAL DE MODELOS (Quando salvar suas fotos em public/looks/, elas aparecem automaticamente)
 const LOOKBOOK_ITEMS = [
   {
     code: 'LOOK #001',
@@ -82,14 +82,31 @@ const LOOKBOOK_ITEMS = [
   },
 ];
 
+const STORIES_SCRIPT_TEXT =
+  '✨ Chegou meu acesso VIP do @privecloset! Curadoria exclusiva para camarote e dia a dia com entrega expressa hoje em SP. Garanta o seu look no link oficial! 🥂🖤';
+
+function VipUrlReader({ onVipParam }: { onVipParam: (handle: string) => void }) {
+  const searchParams = useSearchParams();
+  useEffect(() => {
+    const vipParam = searchParams.get('vip');
+    if (vipParam) {
+      const cleaned = vipParam.replace(/[<>]/g, '').trim().slice(0, 28);
+      if (cleaned) onVipParam(cleaned);
+    }
+  }, [searchParams, onVipParam]);
+  return null;
+}
+
 export default function PriveClosetHome() {
   const [showPreloader, setShowPreloader] = useState(true);
   const [mousePos, setMousePos] = useState({ x: 600, y: 350 });
   const [cardTilt, setCardTilt] = useState({ rotateX: 0, rotateY: 0 });
+  const [cardSheen, setCardSheen] = useState({ x: 50, y: 50, active: false });
   const [copiedLink, setCopiedLink] = useState(false);
 
-  // Gerador de Passe VIP Personalizado para Stories
+  // Passe VIP Personalizado & Selo de Presença Confirmada
   const [customHandle, setCustomHandle] = useState('');
+  const [isConfirmedGuest, setIsConfirmedGuest] = useState(false);
   const [downloadingPass, setDownloadingPass] = useState(false);
 
   // Lookbook Interativo
@@ -103,10 +120,10 @@ export default function PriveClosetHome() {
   const [hoveredLook, setHoveredLook] = useState<string | null>(null);
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
 
-  // Modal Legal / LGPD / Segurança
-  const [legalModal, setLegalModal] = useState<'privacy' | 'security' | null>(null);
+  // Modal LGPD / Segurança / Kit Mídia & Permuta
+  const [legalModal, setLegalModal] = useState<'privacy' | 'security' | 'mediaKit' | null>(null);
 
-  // Estado do Jazz Lounge Ambiente
+  // Jazz Lounge + Toque Metálico Sutil
   const [isPlayingJazz, setIsPlayingJazz] = useState(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const chordIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -117,14 +134,43 @@ export default function PriveClosetHome() {
   const [selectedSize, setSelectedSize] = useState('P');
   const [showSizeGuide, setShowSizeGuide] = useState(false);
 
-  // Contador Regressivo do Drop
+  // Contador Regressivo
   const [timeLeft, setTimeLeft] = useState({ days: 2, hours: 14, minutes: 38, seconds: 45 });
 
-  // Formulário VIP / Influencer
+  // Formulário VIP + Indicação de Amiga + Anti-Spam
   const [vipName, setVipName] = useState('');
   const [vipInsta, setVipInsta] = useState('');
   const [vipRole, setVipRole] = useState('Comprar Look Exclusivo');
   const [vipReach, setVipReach] = useState('10k - 50k seguidores');
+  const [friendInsta, setFriendInsta] = useState('');
+  const [honeypot, setHoneypot] = useState('');
+  const [lastSubmitTime, setLastSubmitTime] = useState(0);
+  const [spamWarning, setSpamWarning] = useState('');
+  const [copiedScript, setCopiedScript] = useState(false);
+
+  const playMetallicChime = () => {
+    if (!isPlayingJazz || !audioCtxRef.current || audioCtxRef.current.state !== 'running') return;
+    try {
+      const ctx = audioCtxRef.current;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1318.5, now);
+      osc.frequency.exponentialRampToValueAtTime(1760, now + 0.08);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } catch {
+      // Ignora bloqueio de áudio se ocorrer
+    }
+  };
 
   const playJazzChord = (ctx: AudioContext, freqs: number[]) => {
     const now = ctx.currentTime;
@@ -233,22 +279,37 @@ export default function PriveClosetHome() {
   const sanitizeInput = (val: string) => val.replace(/[<>]/g, '').trim();
 
   const openWhatsApp = (message: string) => {
+    playMetallicChime();
     const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
   const handleCopyVipLink = (e: React.MouseEvent) => {
     e.stopPropagation();
+    playMetallicChime();
     if (typeof window !== 'undefined') {
-      navigator.clipboard.writeText(window.location.href);
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
+      const shareUrl = customHandle.trim()
+        ? `${baseUrl}?vip=${encodeURIComponent(customHandle.trim())}`
+        : baseUrl;
+      navigator.clipboard.writeText(shareUrl);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 2500);
     }
   };
 
-  // Gera e baixa o Cartão VIP em formato Stories (1080x1920) com o @ da influenciadora
+  const handleCopyStoriesScript = () => {
+    playMetallicChime();
+    if (typeof navigator !== 'undefined') {
+      navigator.clipboard.writeText(STORIES_SCRIPT_TEXT);
+      setCopiedScript(true);
+      setTimeout(() => setCopiedScript(false), 2600);
+    }
+  };
+
   const handleDownloadStoriesPass = (e: React.MouseEvent) => {
     e.stopPropagation();
+    playMetallicChime();
     setDownloadingPass(true);
     try {
       const canvas = document.createElement('canvas');
@@ -257,7 +318,6 @@ export default function PriveClosetHome() {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      // Fundo preto luxo com brilho dourado radial
       ctx.fillStyle = '#060504';
       ctx.fillRect(0, 0, 1080, 1920);
 
@@ -267,22 +327,23 @@ export default function PriveClosetHome() {
       ctx.fillStyle = radial;
       ctx.fillRect(0, 0, 1080, 1920);
 
-      // Moldura externa dourada
       ctx.strokeStyle = 'rgba(230, 194, 83, 0.45)';
       ctx.lineWidth = 4;
       ctx.strokeRect(64, 64, 952, 1792);
 
-      // Título superior
       ctx.fillStyle = '#e6c253';
       ctx.font = '600 26px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('✦ ACESSO EXCLUSIVO • DROP VIP ✦', 540, 260);
+      ctx.fillText(
+        isConfirmedGuest ? '✦ CONVIDADA OFICIAL • DROP SP ✦' : '✦ ACESSO EXCLUSIVO • DROP VIP ✦',
+        540,
+        260
+      );
 
       ctx.fillStyle = '#fff3b0';
       ctx.font = 'bold 74px Georgia, serif';
       ctx.fillText('PRIVÉ CLOSET', 540, 360);
 
-      // Cartão Metálico Central
       const cardX = 110;
       const cardY = 640;
       const cardW = 860;
@@ -294,32 +355,31 @@ export default function PriveClosetHome() {
       cardGrad.addColorStop(1, '#2a2113');
 
       ctx.fillStyle = cardGrad;
-      ctx.beginPath();
-      ctx.roundRect(cardX, cardY, cardW, cardH, 36);
-      ctx.fill();
+      ctx.fillRect(cardX, cardY, cardW, cardH);
 
       ctx.strokeStyle = '#d4af37';
       ctx.lineWidth = 3;
-      ctx.stroke();
+      ctx.strokeRect(cardX, cardY, cardW, cardH);
 
-      // Número e selo do cartão
       ctx.textAlign = 'left';
       ctx.fillStyle = '#f5d061';
       ctx.font = 'bold 28px monospace';
       ctx.fillText('#001-PRIVÉ', cardX + 55, cardY + 85);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = '#a8a29e';
+      ctx.fillStyle = isConfirmedGuest ? '#f5d061' : '#a8a29e';
       ctx.font = '600 22px sans-serif';
-      ctx.fillText('VERIFIED MEMBER', cardX + cardW - 55, cardY + 85);
+      ctx.fillText(
+        isConfirmedGuest ? 'PRESENÇA CONFIRMADA' : 'VERIFIED MEMBER',
+        cardX + cardW - 55,
+        cardY + 85
+      );
 
-      // Monograma PC
       ctx.textAlign = 'center';
       ctx.fillStyle = '#e6c253';
       ctx.font = 'italic bold 130px Georgia, serif';
       ctx.fillText('PC', 540, cardY + 275);
 
-      // @ Personalizado da Influenciadora
       const formattedHandle = customHandle.trim()
         ? customHandle.trim().startsWith('@')
           ? customHandle.trim().toUpperCase()
@@ -332,9 +392,14 @@ export default function PriveClosetHome() {
 
       ctx.fillStyle = '#d4af37';
       ctx.font = '600 22px sans-serif';
-      ctx.fillText('VIP MEMBER PASS • NIGHTLIFE & DIA A DIA', 540, cardY + 465);
+      ctx.fillText(
+        isConfirmedGuest
+          ? 'CONVIDADA OFICIAL — DROP SP'
+          : 'VIP MEMBER PASS • NIGHTLIFE & DIA A DIA',
+        540,
+        cardY + 465
+      );
 
-      // Chamada inferior para Stories
       ctx.fillStyle = '#d6d3d1';
       ctx.font = '32px sans-serif';
       ctx.fillText('Marque @privecloset e garanta seu look VIP', 540, 1440);
@@ -354,27 +419,55 @@ export default function PriveClosetHome() {
 
   const handleCardMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    const relX = (e.clientX - rect.left) / rect.width;
+    const relY = (e.clientY - rect.top) / rect.height;
+    const x = relX - 0.5;
+    const y = relY - 0.5;
     setCardTilt({ rotateX: -y * 16, rotateY: x * 16 });
+    setCardSheen({ x: relX * 100, y: relY * 100, active: true });
   };
 
   const handleCardLeave = () => {
     setCardTilt({ rotateX: 0, rotateY: 0 });
+    setCardSheen((prev) => ({ ...prev, active: false }));
+  };
+
+  const handleToggleCardStatus = () => {
+    playMetallicChime();
+    setIsConfirmedGuest((prev) => !prev);
   };
 
   const handleVipSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Trava invisível Honeypot (bloqueia bots)
+    if (honeypot.trim() !== '') return;
+
+    // Cooldown anti-spam de 15 segundos
+    const now = Date.now();
+    if (now - lastSubmitTime < 15000) {
+      setSpamWarning('Aguarde alguns segundos antes de enviar outra solicitação.');
+      return;
+    }
+    setSpamWarning('');
+
     const cleanName = sanitizeInput(vipName);
     const cleanInsta = sanitizeInput(vipInsta);
+    const cleanFriend = sanitizeInput(friendInsta);
     if (!cleanName || !cleanInsta) return;
+
+    setLastSubmitTime(now);
 
     const msg =
       `✨ *SOLICITAÇÃO VIP — PRIVÉ CLOSET*\n\n` +
       `• *Nome:* ${cleanName}\n` +
       `• *Perfil:* ${cleanInsta}\n` +
       `• *Objetivo:* ${vipRole}\n` +
-      (vipRole !== 'Comprar Look Exclusivo' ? `• *Alcance:* ${vipReach}\n` : '') +
+      (vipRole === 'Traga uma Amiga VIP (Prioridade no Drop)' && cleanFriend
+        ? `• *Amiga Indicada:* ${cleanFriend}\n`
+        : '') +
+      (vipRole === 'Parceria Presença VIP / Modelo' || vipRole === 'Parceria Influencer / Divulgação'
+        ? `• *Alcance:* ${vipReach}\n`
+        : '') +
       `\nVim pelo site oficial e gostaria de atendimento!`;
     openWhatsApp(msg);
   };
@@ -384,15 +477,21 @@ export default function PriveClosetHome() {
       ? LOOKBOOK_ITEMS
       : LOOKBOOK_ITEMS.filter((item) => item.category === lookFilter);
 
-  const displayHandle = customHandle.trim()
+  const formattedCustomHandle = customHandle.trim()
     ? customHandle.trim().startsWith('@')
       ? customHandle.trim().toUpperCase()
       : `@${customHandle.trim().toUpperCase()}`
-    : 'VIP MEMBER PASS';
+    : '';
+
+  const defaultPassLabel = isConfirmedGuest ? 'CONVIDADA OFICIAL — DROP SP' : 'VIP MEMBER PASS';
+  const displayHandle = formattedCustomHandle || defaultPassLabel;
 
   return (
     <div className="min-h-screen bg-[#060504] text-stone-100 relative overflow-hidden pb-20 md:pb-0 selection:bg-amber-500/30 selection:text-amber-200">
-      
+      <Suspense fallback={null}>
+        <VipUrlReader onVipParam={setCustomHandle} />
+      </Suspense>
+
       {/* TELA DE ABERTURA (PRELOADER) */}
       {showPreloader && (
         <div className="fixed inset-0 z-50 bg-[#050403] flex flex-col items-center justify-center transition-opacity duration-500">
@@ -542,30 +641,43 @@ export default function PriveClosetHome() {
             <div className="flex flex-wrap items-center gap-4 mb-10">
               <a
                 href="#lookbook"
+                onClick={playMetallicChime}
                 className="btn-gold-solid px-8 py-4 rounded-full text-black font-bold text-xs uppercase tracking-[0.2em]"
               >
                 Ver Looks nas Modelos
               </a>
               <a
                 href="#influencer"
+                onClick={playMetallicChime}
                 className="px-8 py-4 rounded-full border border-amber-400/50 bg-black/50 text-amber-200 font-semibold text-xs uppercase tracking-[0.2em] hover:bg-amber-400/15 transition"
               >
                 Sou Influencer / VIP
               </a>
             </div>
 
-            {/* CARTÃO VIP INTERATIVO #001-PRIVÉ (PERSONALIZÁVEL PARA STORIES) */}
+            {/* CARTÃO VIP INTERATIVO #001-PRIVÉ */}
             <div
               id="passe"
+              onClick={handleToggleCardStatus}
               onMouseMove={handleCardMove}
               onMouseLeave={handleCardLeave}
+              title="Clique no cartão para alternar o selo de Presença Confirmada"
               style={{
                 transform: `perspective(900px) rotateX(${cardTilt.rotateX}deg) rotateY(${cardTilt.rotateY}deg)`,
                 transition: 'transform 0.15s ease-out',
               }}
-              className="w-full max-w-md vip-card-metal rounded-2xl p-6 relative overflow-hidden"
+              className="w-full max-w-md vip-card-metal rounded-2xl p-6 relative overflow-hidden cursor-pointer select-none"
             >
-              <div className="flex justify-between items-center mb-4">
+              {/* Reflexo Dinâmico de Ouro Escovado */}
+              <div
+                className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+                style={{
+                  opacity: cardSheen.active ? 1 : 0,
+                  background: `radial-gradient(280px circle at ${cardSheen.x}% ${cardSheen.y}%, rgba(255, 243, 176, 0.22), rgba(212, 175, 55, 0.06) 45%, transparent 75%)`,
+                }}
+              />
+
+              <div className="relative z-10 flex justify-between items-center mb-4">
                 <span className="text-sm font-mono tracking-widest text-amber-200/90 font-semibold">
                   #001-PRIVÉ
                 </span>
@@ -587,15 +699,14 @@ export default function PriveClosetHome() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between my-3">
+              <div className="relative z-10 flex items-center justify-between my-3">
                 <div className="w-11 h-8 rounded-md bg-gradient-to-br from-amber-200 via-amber-500 to-amber-800 border border-amber-200/60 shadow-inner" />
                 <span className="text-4xl font-serif italic text-gold-gradient font-bold tracking-tighter select-none">
                   PC
                 </span>
               </div>
 
-              {/* Input para a Influenciadora gravar o @ dela no cartão */}
-              <div className="mt-4">
+              <div className="relative z-10 mt-4" onClick={(e) => e.stopPropagation()}>
                 <input
                   type="text"
                   maxLength={28}
@@ -606,12 +717,19 @@ export default function PriveClosetHome() {
                 />
               </div>
 
-              <div className="flex justify-between items-end mt-4 pt-3 border-t border-amber-400/20">
-                <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-white font-semibold">
-                  {displayHandle}
-                </span>
-                <span className="text-[10px] uppercase tracking-widest text-amber-400">
-                  PRIVÉ CLOSET
+              <div className="relative z-10 flex justify-between items-end mt-4 pt-3 border-t border-amber-400/20 gap-2">
+                <div className="flex flex-col">
+                  <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-white font-semibold">
+                    {displayHandle}
+                  </span>
+                  {formattedCustomHandle && (
+                    <span className="text-[9px] uppercase tracking-[0.2em] text-amber-300/90 mt-0.5">
+                      {defaultPassLabel}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] uppercase tracking-widest text-amber-400 shrink-0">
+                  {isConfirmedGuest ? '✦ PRESENÇA CONFIRMADA' : 'PRIVÉ CLOSET'}
                 </span>
               </div>
             </div>
@@ -660,6 +778,7 @@ export default function PriveClosetHome() {
                   <div
                     key={i}
                     onClick={() => {
+                      playMetallicChime();
                       setLookFilter(slot.vibeTarget);
                       document.getElementById('lookbook')?.scrollIntoView({ behavior: 'smooth' });
                     }}
@@ -706,7 +825,7 @@ export default function PriveClosetHome() {
         </div>
       </div>
 
-      {/* LOOKBOOK EDITORIAL INTERATIVO (VITRINE DE MODELOS) */}
+      {/* LOOKBOOK EDITORIAL INTERATIVO */}
       <section id="lookbook" className="relative z-20 max-w-7xl mx-auto px-6 py-24">
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
           <div>
@@ -723,7 +842,10 @@ export default function PriveClosetHome() {
               <button
                 key={cat}
                 type="button"
-                onClick={() => setLookFilter(cat)}
+                onClick={() => {
+                  playMetallicChime();
+                  setLookFilter(cat);
+                }}
                 className={`px-5 py-2.5 rounded-full text-xs uppercase tracking-widest font-semibold transition cursor-pointer ${
                   lookFilter === cat
                     ? 'btn-gold-solid text-black'
@@ -750,7 +872,6 @@ export default function PriveClosetHome() {
                 onMouseLeave={() => setHoveredLook(null)}
                 className="glass-vip rounded-3xl overflow-hidden flex flex-col justify-between border border-amber-500/25 hover:border-amber-400/70 transition duration-300 group"
               >
-                {/* Moldura Vertical 3:4 da Modelo */}
                 <div className="relative aspect-[3/4] w-full bg-gradient-to-b from-[#17130c] via-[#0d0a07] to-black overflow-hidden">
                   {!hasImgError ? (
                     <img
@@ -760,7 +881,6 @@ export default function PriveClosetHome() {
                       className="w-full h-full object-cover object-center group-hover:scale-105 transition duration-500"
                     />
                   ) : (
-                    /* Moldura Editorial Elegante enquanto a foto real não é adicionada em public/looks/ */
                     <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center relative">
                       <div className="absolute inset-4 border border-amber-400/20 rounded-2xl pointer-events-none" />
                       <span className="text-4xl font-serif italic text-gold-gradient font-bold mb-2">
@@ -770,12 +890,11 @@ export default function PriveClosetHome() {
                         {item.code}
                       </span>
                       <p className="text-xs text-stone-400 max-w-[180px]">
-                        Espaço reservado para foto da modelo ({item.imageMain})
+                        Foto da modelo ({item.imageMain})
                       </p>
                     </div>
                   )}
 
-                  {/* Selos sobre a imagem */}
                   <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                     <span className="px-3 py-1 rounded-full bg-black/80 backdrop-blur-md border border-amber-400/40 text-[10px] uppercase tracking-widest text-amber-300 font-semibold">
                       {item.badge}
@@ -791,7 +910,6 @@ export default function PriveClosetHome() {
                   </div>
                 </div>
 
-                {/* Detalhes, Seletor de Tamanho e Compra Direta */}
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
                     <h3 className="text-lg font-serif text-white font-semibold">{item.name}</h3>
@@ -858,7 +976,10 @@ export default function PriveClosetHome() {
             <button
               key={vibe}
               type="button"
-              onClick={() => setSelectedVibe(vibe)}
+              onClick={() => {
+                playMetallicChime();
+                setSelectedVibe(vibe);
+              }}
               className={`px-6 py-3 rounded-full text-xs uppercase tracking-[0.18em] font-semibold transition duration-300 cursor-pointer ${
                 selectedVibe === vibe
                   ? 'btn-gold-solid text-black'
@@ -1014,11 +1135,23 @@ export default function PriveClosetHome() {
               Entre para o <span className="text-gold-gradient italic">Privé Club</span>
             </h2>
             <p className="text-stone-300 text-sm md:text-base max-w-lg mx-auto">
-              Preencha rápido abaixo para receber o catálogo VIP ou solicitar parceria como Presença VIP / Influencer.
+              Preencha rápido abaixo para receber o catálogo VIP, indicar uma amiga ou solicitar parceria como Presença VIP / Influencer.
             </p>
           </div>
 
           <form onSubmit={handleVipSubmit} className="space-y-4 max-w-md mx-auto">
+            {/* Campo Honeypot Invisível Anti-Spam */}
+            <input
+              type="text"
+              name="website_company"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              aria-hidden="true"
+              className="hidden"
+            />
+
             <input
               type="text"
               required
@@ -1044,11 +1177,25 @@ export default function PriveClosetHome() {
               className="w-full px-5 py-4 rounded-xl bg-black/85 border border-amber-500/35 text-stone-200 text-sm focus:outline-none focus:border-amber-300 transition"
             >
               <option value="Comprar Look Exclusivo">Quero Comprar Looks Exclusivos</option>
+              <option value="Traga uma Amiga VIP (Prioridade no Drop)">Traga uma Amiga VIP (Prioridade no Drop)</option>
               <option value="Parceria Presença VIP / Modelo">Sou Presença VIP / Modelo (Parceria)</option>
               <option value="Parceria Influencer / Divulgação">Sou Influencer (Divulgação / Permuta)</option>
             </select>
 
-            {vipRole !== 'Comprar Look Exclusivo' && (
+            {vipRole === 'Traga uma Amiga VIP (Prioridade no Drop)' && (
+              <input
+                type="text"
+                required
+                maxLength={40}
+                placeholder="Digite o @ da sua amiga VIP"
+                value={friendInsta}
+                onChange={(e) => setFriendInsta(e.target.value)}
+                className="w-full px-5 py-4 rounded-xl bg-black/75 border border-amber-500/35 text-white placeholder-stone-400 text-sm focus:outline-none focus:border-amber-300 transition"
+              />
+            )}
+
+            {(vipRole === 'Parceria Presença VIP / Modelo' ||
+              vipRole === 'Parceria Influencer / Divulgação') && (
               <select
                 value={vipReach}
                 onChange={(e) => setVipReach(e.target.value)}
@@ -1061,12 +1208,34 @@ export default function PriveClosetHome() {
               </select>
             )}
 
+            {spamWarning && (
+              <p className="text-xs text-amber-300 text-center">{spamWarning}</p>
+            )}
+
             <button
               type="submit"
               className="btn-gold-solid w-full py-4 rounded-xl text-black font-bold text-xs uppercase tracking-[0.25em] cursor-pointer"
             >
               Enviar Direto no WhatsApp VIP
             </button>
+
+            <div className="pt-3 flex flex-wrap items-center justify-center gap-4 text-[11px] uppercase tracking-widest text-amber-300/90">
+              <button
+                type="button"
+                onClick={handleCopyStoriesScript}
+                className="hover:text-amber-200 underline cursor-pointer"
+              >
+                {copiedScript ? '✓ Roteiro de Stories Copiado!' : 'Copiar Roteiro p/ Stories'}
+              </button>
+              <span className="text-stone-600">•</span>
+              <button
+                type="button"
+                onClick={() => setLegalModal('mediaKit')}
+                className="hover:text-amber-200 underline cursor-pointer"
+              >
+                Regras de Permuta & Kit Mídia
+              </button>
+            </div>
           </form>
         </div>
       </section>
@@ -1097,6 +1266,13 @@ export default function PriveClosetHome() {
           >
             Segurança & Trocas
           </button>
+          <button
+            type="button"
+            onClick={() => setLegalModal('mediaKit')}
+            className="hover:text-amber-300 underline cursor-pointer"
+          >
+            Kit Mídia & Permuta
+          </button>
         </div>
 
         <p className="text-xs uppercase tracking-[0.3em] text-stone-500 mb-6">
@@ -1107,7 +1283,7 @@ export default function PriveClosetHome() {
         </div>
       </footer>
 
-      {/* MODAL DE LGPD & SEGURANÇA */}
+      {/* MODAL DE LGPD, SEGURANÇA & KIT MÍDIA */}
       {legalModal && (
         <div
           onClick={() => setLegalModal(null)}
@@ -1118,16 +1294,32 @@ export default function PriveClosetHome() {
             className="vip-card-metal rounded-3xl p-8 max-w-lg w-full text-left relative"
           >
             <h3 className="text-2xl font-serif text-gold-gradient mb-4">
-              {legalModal === 'privacy' ? 'Política de Privacidade (LGPD)' : 'Segurança & Política de Trocas'}
+              {legalModal === 'privacy' && 'Política de Privacidade (LGPD)'}
+              {legalModal === 'security' && 'Segurança & Política de Trocas'}
+              {legalModal === 'mediaKit' && 'Kit Mídia & Regras de Permuta VIP'}
             </h3>
-            {legalModal === 'privacy' ? (
+            {legalModal === 'privacy' && (
               <p className="text-sm text-stone-300 leading-relaxed space-y-3">
                 Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), o <strong>PRIVÉ CLOSET</strong> coleta apenas dados estritamente necessários (nome, perfil social e contato) para atendimento personalizado, envio de pedidos e análise de parcerias VIP. Nunca comercializamos ou compartilhamos seus dados com terceiros.
               </p>
-            ) : (
+            )}
+            {legalModal === 'security' && (
               <p className="text-sm text-stone-300 leading-relaxed space-y-3">
                 Nunca armazenamos dados de cartão de crédito em nossos servidores. Todas as transações online ocorrem em ambientes bancários criptografados (PCI-DSS). Trocas por tamanho podem ser solicitadas em até 7 dias corridos após o recebimento, com a peça intacta e tag fixada.
               </p>
+            )}
+            {legalModal === 'mediaKit' && (
+              <div className="text-sm text-stone-300 leading-relaxed space-y-3">
+                <p>
+                  <strong>1. Permuta por Conteúdo:</strong> Peças selecionadas do acervo mediante entrega de 1 Reels + sequência de 3 Stories marcando o perfil oficial da loja em até 48h após o recebimento.
+                </p>
+                <p>
+                  <strong>2. Presença VIP em Camarotes:</strong> Perfis aprovados recebem curadoria exclusiva para eventos noturnos em SP com envio express no mesmo dia.
+                </p>
+                <p>
+                  <strong>3. Cupom de Embaixadora:</strong> Influencers parceiras recebem código exclusivo para compartilhar com seguidoras e liberar prioridade nos próximos drops.
+                </p>
+              </div>
             )}
             <button
               type="button"
